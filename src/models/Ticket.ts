@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { TicketPriority, TicketStatus } from '../types/index.js';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface ITicket extends Document {
   id: string;
@@ -60,5 +61,7 @@ ticketSchema.virtual('contact', {
   foreignField: '_id',
   justOne: true
 });
+
+ticketSchema.plugin(attachOrganizationScope);
 
 export const Ticket = mongoose.model<ITicket>('Ticket', ticketSchema, 'tickets');

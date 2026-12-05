@@ -10,7 +10,10 @@ import taskRoutes from './task.routes.js';
 import ticketRoutes from './ticket.routes.js';
 import activityRoutes from './activity.routes.js';
 import analyticsRoutes from './analytics.routes.js';
+import platformAdminRoutes from './platformAdmin.routes.js';
 import { ApiResponse } from '../utils/ApiResponse.js';
+import { optionalAuthenticate } from '../middlewares/auth.middleware.js';
+import { orgContextMiddleware } from '../utils/orgContext.js';
 
 const router = Router();
 
@@ -29,6 +32,10 @@ router.get('/health', (_req: Request, res: Response) => {
 
 // Modular Routes
 router.use('/auth', authRoutes);
+router.use('/platform-admin', platformAdminRoutes);
+
+// Organization-scoped CRM routes
+router.use(optionalAuthenticate, orgContextMiddleware);
 router.use('/companies', companyRoutes);
 router.use('/contacts', contactRoutes);
 router.use('/leads', leadRoutes);

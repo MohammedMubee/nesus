@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface ICompany extends Document {
   id: string;
@@ -49,5 +50,7 @@ companySchema.virtual('deals', {
   localField: '_id',
   foreignField: 'companyId'
 });
+
+companySchema.plugin(attachOrganizationScope);
 
 export const Company = mongoose.model<ICompany>('Company', companySchema, 'companies');

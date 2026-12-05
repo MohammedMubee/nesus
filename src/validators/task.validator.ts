@@ -12,6 +12,8 @@ export const createTaskSchema = z.object({
   dueDate: z.string().optional(),
   contactId: sanitizeId,
   dealId: sanitizeId,
+  assignedToUserId: sanitizeId,
+  assignedToName: z.string().optional(),
   done: z.boolean().optional()
 });
 

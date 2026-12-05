@@ -21,14 +21,20 @@ export const createApp = (): Application => {
       origin: (origin, callback) => {
         // Allow requests with no origin (e.g. mobile apps, curl, Postman)
         if (!origin) return callback(null, true);
-        if (allowedOrigins.indexOf(origin) !== -1 || env.NODE_ENV === 'development') {
+        if (
+          allowedOrigins.indexOf(origin) !== -1 ||
+          origin.includes('netlify.app') ||
+          origin.includes('localhost') ||
+          origin.includes('127.0.0.1') ||
+          env.NODE_ENV === 'development'
+        ) {
           return callback(null, true);
         }
         return callback(new Error('Blocked by CORS policy'));
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization']
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Organization-Id']
     })
   );
 

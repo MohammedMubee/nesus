@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { ActivityType } from '../types/index.js';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface IActivity extends Document {
   id: string;
@@ -70,5 +71,7 @@ activitySchema.virtual('deal', {
   foreignField: '_id',
   justOne: true
 });
+
+activitySchema.plugin(attachOrganizationScope);
 
 export const Activity = mongoose.model<IActivity>('Activity', activitySchema, 'activities');

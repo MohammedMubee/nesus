@@ -1,4 +1,6 @@
 export * from './User.js';
+export * from './RoleDefinition.js';
+export * from './ClientOrganization.js';
 export * from './Company.js';
 export * from './Contact.js';
 export * from './Lead.js';

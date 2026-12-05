@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { LeadStatus } from '../types/index.js';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface ILead extends Document {
   id: string;
@@ -64,5 +65,7 @@ leadSchema.virtual('convertedContact', {
   foreignField: '_id',
   justOne: true
 });
+
+leadSchema.plugin(attachOrganizationScope);
 
 export const Lead = mongoose.model<ILead>('Lead', leadSchema, 'leads');

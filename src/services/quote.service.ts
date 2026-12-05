@@ -31,15 +31,35 @@ export class QuoteService {
     return quote;
   }
 
-  static async create(data: { dealId: string; amount: number; status?: QuoteStatus }) {
-    const deal = await Deal.findById(data.dealId);
-    if (!deal) {
-      throw ApiError.notFound('Deal not found to attach quote to.');
+  static async create(data: {
+    dealId?: string;
+    companyId?: string;
+    contactId?: string;
+    quoteNumber?: string;
+    clientName?: string;
+    clientEmail?: string;
+    contactName?: string;
+    quoteDate?: string;
+    validUntil?: string;
+    ownerName?: string;
+    notes?: string;
+    items?: any[];
+    subtotal?: number;
+    taxTotal?: number;
+    discountTotal?: number;
+    amount: number;
+    status?: QuoteStatus;
+  }) {
+    if (data.dealId) {
+      const deal = await Deal.findById(data.dealId);
+      if (!deal) {
+        throw ApiError.notFound('Deal not found to attach quote to.');
+      }
     }
 
     const quote = await Quote.create({
-      dealId: data.dealId,
-      amount: data.amount,
+      ...data,
+      dealId: data.dealId || null,
       status: data.status || QuoteStatus.DRAFT
     });
 

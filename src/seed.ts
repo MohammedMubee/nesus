@@ -2,6 +2,8 @@ import bcrypt from 'bcryptjs';
 import { connectDB, disconnectDB } from './config/db.js';
 import {
   User,
+  ClientOrganization,
+  DEFAULT_ROLE_MODULES,
   Company,
   Contact,
   Lead,
@@ -13,6 +15,8 @@ import {
 } from './models/index.js';
 import {
   Role,
+  ClientApprovalStatus,
+  CrmModule,
   LifecycleStage,
   LeadStatus,
   DealStage,
@@ -36,12 +40,20 @@ async function seed() {
   await Contact.deleteMany({});
   await Company.deleteMany({});
   await Lead.deleteMany({});
+  await ClientOrganization.deleteMany({});
   await User.deleteMany({});
 
   logger.info('🧹 Cleaned existing MongoDB database collections.');
 
-  // 2. Seed Default Admin & Sales Rep Users
+  // 2. Seed Default Platform Admin, Admin & Sales Rep Users
   const defaultPasswordHash = await bcrypt.hash('Admin@123', 10);
+  const platformAdminUser = await User.create({
+    name: 'Platform Admin',
+    email: 'platform.admin@nexuscrm.com',
+    password: defaultPasswordHash,
+    role: Role.PLATFORM_ADMIN
+  });
+
   const adminUser = await User.create({
     name: 'Mr. VP',
     email: 'admin@nexuscrm.com',
@@ -56,7 +68,79 @@ async function seed() {
     role: Role.SALES_REP
   });
 
-  logger.info(`👤 Seeded core users: ${adminUser.email}, ${repUser.email}`);
+  logger.info(`👤 Seeded core users: ${platformAdminUser.email}, ${adminUser.email}, ${repUser.email}`);
+
+  // 2b. Seed Client Organizations for Platform Admin RBAC
+  await ClientOrganization.create([
+    {
+      name: 'Necco Tools',
+      organizationCode: 'ORG-NECCO-01',
+      contactName: 'Rajesh Kumar',
+      contactEmail: 'rajesh@neccotools.com',
+      industry: 'Precision Engineering & Tooling',
+      website: 'https://neccotools.com',
+      approvalStatus: ClientApprovalStatus.APPROVED,
+      approvedBy: 'Platform Admin',
+      approvedAt: new Date(),
+      approvalNotes: 'Verified enterprise manufacturing client.',
+      roleModules: { ...DEFAULT_ROLE_MODULES },
+      organizationRights: {
+        canView: true,
+        canCreate: true,
+        canEdit: true,
+        canDelete: true,
+        canExport: true,
+        canManageUsers: true,
+        canApproveDeals: true,
+        maxUsers: 50
+      }
+    },
+    {
+      name: 'Chennai CNC Automation',
+      organizationCode: 'ORG-CHNCNC-02',
+      contactName: 'Anitha Krishnan',
+      contactEmail: 'anitha@chennaicnc.com',
+      industry: 'CNC Machining & Automation',
+      website: 'https://chennaicnc.com',
+      approvalStatus: ClientApprovalStatus.PENDING,
+      approvalNotes: 'New onboarding request awaiting module & rights allocation.',
+      roleModules: {
+        ...DEFAULT_ROLE_MODULES,
+        [Role.SALES_REP]: [CrmModule.DASHBOARD, CrmModule.LEADS, CrmModule.CONTACTS]
+      },
+      organizationRights: {
+        canView: true,
+        canCreate: true,
+        canEdit: false,
+        canDelete: false,
+        canExport: false,
+        canManageUsers: false,
+        canApproveDeals: false,
+        maxUsers: 15
+      }
+    },
+    {
+      name: 'Tecknoweld Perungudi',
+      organizationCode: 'ORG-TECKNO-03',
+      contactName: 'Suresh Menon',
+      contactEmail: 'suresh@tecknoweld.com',
+      industry: 'Welding & Heavy Engineering',
+      website: 'https://tecknoweld.com',
+      approvalStatus: ClientApprovalStatus.PENDING,
+      approvalNotes: 'Requested full CRM suite + Analytics.',
+      roleModules: { ...DEFAULT_ROLE_MODULES },
+      organizationRights: {
+        canView: true,
+        canCreate: true,
+        canEdit: true,
+        canDelete: false,
+        canExport: true,
+        canManageUsers: true,
+        canApproveDeals: false,
+        maxUsers: 30
+      }
+    }
+  ]);
 
   // 3. Seed Companies from Client/Account Master & Deals
   const companyDataList = [

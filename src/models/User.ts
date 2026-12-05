@@ -7,6 +7,7 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: Role;
+  organizationId?: mongoose.Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,8 +19,14 @@ const userSchema = new Schema<IUser>(
     password: { type: String, required: true },
     role: {
       type: String,
-      enum: Object.values(Role),
-      default: Role.SALES_REP
+      default: Role.SALES_REP,
+      uppercase: true,
+      trim: true
+    },
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: 'ClientOrganization',
+      default: null
     }
   },
   {

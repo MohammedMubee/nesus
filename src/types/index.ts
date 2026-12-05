@@ -1,7 +1,41 @@
 export enum Role {
+  PLATFORM_ADMIN = 'PLATFORM_ADMIN',
   ADMIN = 'ADMIN',
   MANAGER = 'MANAGER',
   SALES_REP = 'SALES_REP'
+}
+
+export enum ClientApprovalStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  SUSPENDED = 'SUSPENDED'
+}
+
+export enum CrmModule {
+  DASHBOARD = 'dashboard',
+  LEADS = 'leads',
+  CONTACTS = 'contacts',
+  DEALS = 'deals',
+  COMPANIES = 'companies',
+  QUOTES = 'quotes',
+  TICKETS = 'tickets',
+  CAMPAIGNS = 'campaigns',
+  TASKS = 'tasks',
+  ANALYTICS = 'analytics',
+  SETTINGS = 'settings',
+  PLATFORM_ADMIN = 'platform_admin'
+}
+
+export interface OrganizationRights {
+  canView: boolean;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  canExport: boolean;
+  canManageUsers: boolean;
+  canApproveDeals: boolean;
+  maxUsers: number;
 }
 
 export enum LifecycleStage {

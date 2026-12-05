@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { DealStage } from '../types/index.js';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface IDeal extends Document {
   id: string;
@@ -90,5 +91,7 @@ dealSchema.virtual('activities', {
   localField: '_id',
   foreignField: 'dealId'
 });
+
+dealSchema.plugin(attachOrganizationScope);
 
 export const Deal = mongoose.model<IDeal>('Deal', dealSchema, 'deals');

@@ -8,14 +8,16 @@ import { Role } from '../types/index.js';
 export interface AuthenticatedUser {
   id: string;
   email: string;
-  role: Role;
+  role: Role | string;
   name: string;
+  organizationId?: string | null;
 }
 
 declare global {
   namespace Express {
     interface Request {
       user?: AuthenticatedUser;
+      organizationId?: string | null;
     }
   }
 }
@@ -32,20 +34,31 @@ export const authenticate = async (
     }
 
     const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, env.JWT_SECRET) as { id: string; email: string; role: Role };
+    const decoded = jwt.verify(token, env.JWT_SECRET) as {
+      id: string;
+      email: string;
+      role: Role | string;
+      organizationId?: string | null;
+    };
 
-    const user = await User.findById(decoded.id).select('id email name role');
+    const user = await User.findById(decoded.id).select('id email name role organizationId');
 
     if (!user) {
       throw ApiError.unauthorized('User not found or token is invalid');
     }
 
+    const orgId = user.organizationId ? user.organizationId.toString() : null;
     req.user = {
       id: user.id,
       email: user.email,
       name: user.name,
-      role: user.role
+      role: user.role,
+      organizationId: orgId
     };
+    req.organizationId =
+      user.role === Role.PLATFORM_ADMIN
+        ? (req.headers['x-organization-id'] as string) || orgId
+        : orgId;
     next();
   } catch (error) {
     if (error instanceof jwt.JsonWebTokenError) {
@@ -56,7 +69,45 @@ export const authenticate = async (
   }
 };
 
-export const authorize = (...allowedRoles: Role[]) => {
+export const optionalAuthenticate = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const headerOrgId = (req.headers['x-organization-id'] as string) || null;
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      req.organizationId = headerOrgId;
+      return next();
+    }
+
+    const token = authHeader.split(' ')[1];
+    const decoded = jwt.verify(token, env.JWT_SECRET) as { id: string };
+    const user = await User.findById(decoded.id).select('id email name role organizationId');
+
+    if (user) {
+      const orgId = user.organizationId ? user.organizationId.toString() : null;
+      req.user = {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        organizationId: orgId
+      };
+      req.organizationId = user.role === Role.PLATFORM_ADMIN ? headerOrgId || orgId : orgId;
+    } else {
+      req.organizationId = headerOrgId;
+    }
+    next();
+  } catch {
+    req.organizationId = (req.headers['x-organization-id'] as string) || null;
+    next();
+  }
+};
+
+export const authorize = (...allowedRoles: (Role | string)[]) => {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
       return next(ApiError.unauthorized('Authentication required'));

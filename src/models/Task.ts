@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface ITask extends Document {
   id: string;
@@ -7,6 +8,8 @@ export interface ITask extends Document {
   done: boolean;
   contactId?: Types.ObjectId | string | null;
   dealId?: Types.ObjectId | string | null;
+  assignedToUserId?: Types.ObjectId | string | null;
+  assignedToName?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,7 +20,9 @@ const taskSchema = new Schema<ITask>(
     dueDate: { type: Date, default: null },
     done: { type: Boolean, default: false },
     contactId: { type: Schema.Types.ObjectId, ref: 'Contact', default: null },
-    dealId: { type: Schema.Types.ObjectId, ref: 'Deal', default: null }
+    dealId: { type: Schema.Types.ObjectId, ref: 'Deal', default: null },
+    assignedToUserId: { type: Schema.Types.ObjectId, ref: 'User', default: null },
+    assignedToName: { type: String, trim: true, default: null }
   },
   {
     timestamps: true,
@@ -65,5 +70,7 @@ taskSchema.virtual('deal', {
   foreignField: '_id',
   justOne: true
 });
+
+taskSchema.plugin(attachOrganizationScope);
 
 export const Task = mongoose.model<ITask>('Task', taskSchema, 'tasks');

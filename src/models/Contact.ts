@@ -1,5 +1,6 @@
 import mongoose, { Schema, Document, Types } from 'mongoose';
 import { LifecycleStage } from '../types/index.js';
+import { attachOrganizationScope } from '../utils/orgContext.js';
 
 export interface IContact extends Document {
   id: string;
@@ -86,5 +87,7 @@ contactSchema.virtual('activities', {
   localField: '_id',
   foreignField: 'contactId'
 });
+
+contactSchema.plugin(attachOrganizationScope);
 
 export const Contact = mongoose.model<IContact>('Contact', contactSchema, 'contacts');
